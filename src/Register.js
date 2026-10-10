@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import "./Register.css";
 
-export default function Register() {
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./Register.css";
+function Register() {
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
@@ -10,250 +10,120 @@ export default function Register() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // =====================================
-  // REGISTER USER
-  // =====================================
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
 
-    // =====================================
-    // CLEAN INPUT VALUES
-    // =====================================
-    const cleanName = name.trim();
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanPhone = phone.trim();
-
-    // =====================================
-    // EMPTY FIELD VALIDATION
-    // =====================================
     if (
-      cleanName === "" ||
-      cleanEmail === "" ||
-      cleanPhone === "" ||
-      password === "" ||
-      confirmPassword === ""
+      !name.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !password ||
+      !confirmPassword
     ) {
-      alert("Please fill all fields");
+      alert("Please fill in all fields.");
       return;
     }
 
-    // =====================================
-    // NAME VALIDATION
-    // =====================================
-    if (cleanName.length < 2) {
-      alert("Please enter a valid name");
-      return;
-    }
-
-    // =====================================
-    // EMAIL VALIDATION
-    // =====================================
-    const emailPattern =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(cleanEmail)) {
-      alert("Please enter a valid email");
-      return;
-    }
-
-    // =====================================
-    // PHONE VALIDATION
-    // =====================================
-    if (!/^\d{10}$/.test(cleanPhone)) {
-      alert(
-        "Please enter a valid 10 digit phone number"
-      );
-      return;
-    }
-
-    // =====================================
-    // PASSWORD VALIDATION
-    // =====================================
-    if (password.length < 6) {
-      alert(
-        "Password must be at least 6 characters"
-      );
-      return;
-    }
-
-    // =====================================
-    // CONFIRM PASSWORD
-    // =====================================
     if (password !== confirmPassword) {
-      alert(
-        "Password and Confirm Password do not match"
-      );
+      alert("Passwords do not match.");
       return;
     }
 
-    // =====================================
-    // GET EXISTING CUSTOMERS
-    // =====================================
-    let existingUsers = [];
+    setLoading(true);
 
     try {
-      existingUsers =
-        JSON.parse(
-          localStorage.getItem(
-            "foodCouponUsers"
-          )
-        ) || [];
+      const response = await fetch(
+        "http://localhost:5000/api/auth/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            phone: phone.trim(),
+            password,
+          }),
+        }
+      );
 
-      if (!Array.isArray(existingUsers)) {
-        existingUsers = [];
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Registration failed.");
+        return;
       }
+
+      alert(data.message || "Registration successful!");
+
+      navigate("/Login");
     } catch (error) {
-      console.error(
-        "User data error:",
-        error
-      );
+      console.error("Registration error:", error);
 
-      existingUsers = [];
-    }
-
-    // =====================================
-    // CHECK EMAIL ALREADY REGISTERED
-    // =====================================
-    const userExists = existingUsers.some(
-      (user) =>
-        user.email &&
-        user.email.toLowerCase() ===
-          cleanEmail
-    );
-
-    if (userExists) {
       alert(
-        "Email is already registered"
+        "Unable to connect to the server. Please make sure your backend is running."
       );
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    // =====================================
-    // CREATE NEW CUSTOMER
-    // =====================================
-    const newUser = {
-      id: Date.now(),
-      name: cleanName,
-      email: cleanEmail,
-      phone: cleanPhone,
-      password: password,
-      role: "customer"
-    };
-
-    // =====================================
-    // SAVE CUSTOMER
-    // =====================================
-    existingUsers.push(newUser);
-
-    localStorage.setItem(
-      "foodCouponUsers",
-      JSON.stringify(existingUsers)
-    );
-
-    // =====================================
-    // SUCCESS MESSAGE
-    // =====================================
-    alert(
-      "Registration Successful!"
-    );
-
-    // =====================================
-    // GO TO LOGIN
-    // =====================================
-    navigate("/Login");
   };
 
-  // =====================================
-  // RETURN UI
-  // =====================================
   return (
     <div className="register-container">
+      <h2>Register</h2>
 
-      {/* =================================
-          REGISTER BOX
-      ================================= */}
-      <div className="register-box">
+      <form onSubmit={handleRegister}>
+        <input
+          type="text"
+          placeholder="Full Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
 
-        <h1>
-          Create Account 🎉
-        </h1>
+        <input
+          type="email"
+          placeholder="Email Address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-        <p>
-          Register to start using Smart Food Coupon
-        </p>
+        <input
+          type="tel"
+          placeholder="Phone Number"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+        />
 
-        <form onSubmit={handleRegister}>
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-          {/* NAME */}
-          <input
-            type="text"
-            placeholder="Enter Full Name"
-            value={name}
-            onChange={(e) =>
-              setName(e.target.value)
-            }
-          />
+        <input
+          type="password"
+          placeholder="Confirm Password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+        />
 
-          {/* EMAIL */}
-          <input
-            type="email"
-            placeholder="Enter Email"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-          />
+        <button type="submit" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
+        </button>
+      </form>
 
-          {/* PHONE */}
-          <input
-            type="tel"
-            placeholder="Enter Phone Number"
-            value={phone}
-            onChange={(e) =>
-              setPhone(e.target.value)
-            }
-          />
-
-          {/* PASSWORD */}
-          <input
-            type="password"
-            placeholder="Enter Password"
-            value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-          />
-
-          {/* CONFIRM PASSWORD */}
-          <input
-            type="password"
-            placeholder="Confirm Password"
-            value={confirmPassword}
-            onChange={(e) =>
-              setConfirmPassword(
-                e.target.value
-              )
-            }
-          />
-
-          {/* REGISTER BUTTON */}
-          <button type="submit">
-            Register
-          </button>
-
-        </form>
-
-        {/* LOGIN LINK */}
-        <div className="login-link">
-          Already have an account?{" "}
-
-          <Link to="/Login">
-            Login
-          </Link>
-        </div>
-
-      </div>
+      <p>
+        Already have an account?{" "}
+        <button type="button" onClick={() => navigate("/Login")}>
+          Login
+        </button>
+      </p>
     </div>
   );
 }
+
+export default Register;

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import {
   FaShoppingCart,
@@ -5,7 +6,7 @@ import {
   FaTimes
 } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
-import logocouponbite from "./Images/logocouponbite.jpeg"
+import logocouponbite from "./Images/logocouponbite.jpeg";
 import "./Navbar.css";
 
 export default function Navbar() {
@@ -13,25 +14,20 @@ export default function Navbar() {
 
   const [user, setUser] = useState(null);
   const [cartCount, setCartCount] = useState(0);
-
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
 
-  // =====================================
   // CHECK LOGIN USER
-  // =====================================
   useEffect(() => {
     const checkUser = () => {
-      const savedUser = localStorage.getItem("foodCouponUser");
+      try {
+        const savedUser =
+          localStorage.getItem("foodCouponUser") ||
+          localStorage.getItem("foodCouponLoggedInUser");
 
-      if (savedUser) {
-        try {
-          setUser(JSON.parse(savedUser));
-        } catch (error) {
-          console.error("Invalid user data:", error);
-          setUser(null);
-        }
-      } else {
+        setUser(savedUser ? JSON.parse(savedUser) : null);
+      } catch (error) {
+        console.error("Invalid user data:", error);
         setUser(null);
       }
     };
@@ -39,15 +35,15 @@ export default function Navbar() {
     checkUser();
 
     window.addEventListener("userUpdated", checkUser);
+    window.addEventListener("storage", checkUser);
 
     return () => {
       window.removeEventListener("userUpdated", checkUser);
+      window.removeEventListener("storage", checkUser);
     };
   }, []);
 
-  // =====================================
   // CART COUNT
-  // =====================================
   useEffect(() => {
     const updateCartCount = () => {
       const savedCart = localStorage.getItem("foodCart");
@@ -83,16 +79,11 @@ export default function Navbar() {
     window.addEventListener("cartUpdated", updateCartCount);
 
     return () => {
-      window.removeEventListener(
-        "cartUpdated",
-        updateCartCount
-      );
+      window.removeEventListener("cartUpdated", updateCartCount);
     };
   }, []);
 
-  // =====================================
   // LOAD NOTIFICATIONS
-  // =====================================
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
@@ -105,117 +96,102 @@ export default function Navbar() {
         }
 
         const data = await response.json();
-
-        setNotifications(
-          Array.isArray(data) ? data : []
-        );
+        setNotifications(Array.isArray(data) ? data : []);
       } catch (error) {
-        console.error(
-          "Notification loading error:",
-          error
-        );
+        console.error("Notification loading error:", error);
       }
     };
 
     fetchNotifications();
 
-    const interval = setInterval(
-      fetchNotifications,
-      10000
-    );
+    const interval = setInterval(fetchNotifications, 10000);
 
     return () => clearInterval(interval);
   }, []);
 
-  // =====================================
   // UNREAD NOTIFICATION COUNT
-  // =====================================
   const unreadCount = notifications.filter(
-    notification => !notification.isRead
+    (notification) => !notification.isRead
   ).length;
 
-  // =====================================
   // MARK NOTIFICATION AS READ
-  // =====================================
-  const markAsRead = async id => {
+  const markAsRead = async (id) => {
     try {
-      await fetch(
+      const response = await fetch(
         `http://localhost:5000/api/notifications/${id}/read`,
-        {
-          method: "PUT"
-        }
+        { method: "PUT" }
       );
 
-      setNotifications(prev =>
-        prev.map(notification =>
+      if (!response.ok) {
+        throw new Error("Failed to mark notification as read");
+      }
+
+      setNotifications((prev) =>
+        prev.map((notification) =>
           notification._id === id
             ? { ...notification, isRead: true }
             : notification
         )
       );
     } catch (error) {
-      console.error(
-        "Notification read error:",
-        error
-      );
+      console.error("Notification read error:", error);
     }
   };
 
-  // =====================================
   // MARK ALL AS READ
-  // =====================================
   const markAllAsRead = async () => {
     try {
-      await fetch(
+      const response = await fetch(
         "http://localhost:5000/api/notifications/read-all",
-        {
-          method: "PUT"
-        }
+        { method: "PUT" }
       );
 
-      setNotifications(prev =>
-        prev.map(notification => ({
+      if (!response.ok) {
+        throw new Error("Failed to mark all as read");
+      }
+
+      setNotifications((prev) =>
+        prev.map((notification) => ({
           ...notification,
           isRead: true
         }))
       );
     } catch (error) {
-      console.error(
-        "Mark all read error:",
-        error
-      );
+      console.error("Mark all read error:", error);
     }
   };
 
-  // =====================================
   // LOGOUT
-  // =====================================
   const handleLogout = () => {
     localStorage.removeItem("foodCouponUser");
+    localStorage.removeItem("foodCouponLoggedInUser");
     localStorage.removeItem("foodCouponLogin");
+    localStorage.removeItem("foodCouponRememberMe");
 
     setUser(null);
 
-    window.dispatchEvent(
-      new Event("userUpdated")
-    );
+    window.dispatchEvent(new Event("userUpdated"));
 
     alert("Logout Successful!");
-
     navigate("/Login");
   };
 
-  // =====================================
+  // USER DETAILS: prefer the currently loaded user
+  const loggedInUser = user || (() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("foodCouponLoggedInUser") || "null"
+      );
+    } catch {
+      return null;
+    }
+  })();
+
   // RETURN UI
-  // =====================================
   return (
     <nav className="navbar">
-
       {/* LOGO */}
-      <Link
-        to="/"
-        className="logo"
-      >
+      <Link to="/" className="logo">
         <img
           src={logocouponbite}
           alt="CouponBite"
@@ -225,72 +201,42 @@ export default function Navbar() {
 
       {/* NAVIGATION */}
       <ul className="nav-links">
-        <li>
-          <Link to="/">Home</Link>
-        </li>
-
-        <li>
-          <Link to="/Menu">Menu</Link>
-        </li>
-
-        <li>
-          <Link to="/Coupon">Coupons</Link>
-        </li>
-
-        <li>
-          <Link to="/Order">Orders</Link>
-        </li>
-
-        <li>
-          <Link to="/About">About</Link>
-        </li>
-
-        <li>
-          <Link to="/Contact">Contact</Link>
-        </li>
+        <li><Link to="/">Home</Link></li>
+        <li><Link to="/Menu">Menu</Link></li>
+        <li><Link to="/Coupon">Coupons</Link></li>
+        <li><Link to="/Order">Orders</Link></li>
+        <li><Link to="/About">About</Link></li>
+        <li><Link to="/Contact">Contact</Link></li>
       </ul>
 
       {/* RIGHT SIDE */}
       <div className="nav-right">
-
-        {/* NOTIFICATION */}
+        {/* NOTIFICATIONS */}
         <div className="notification-wrapper">
-
           <button
             className="notification-btn"
-            onClick={() =>
-              setShowNotifications(
-                !showNotifications
-              )
-            }
+            onClick={() => setShowNotifications(!showNotifications)}
           >
             <FaBell />
 
             {unreadCount > 0 && (
               <span className="notification-badge">
-                {unreadCount > 9
-                  ? "9+"
-                  : unreadCount}
+                {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
 
           {showNotifications && (
             <div className="notification-dropdown">
-
               <div className="notification-header">
                 <div>
                   <h3>Notifications</h3>
-                  <span>
-                    {unreadCount} unread
-                  </span>
+                  <span>{unreadCount} unread</span>
                 </div>
 
                 <button
                   className="notification-close"
-                  onClick={() =>
-                    setShowNotifications(false)
-                  }
+                  onClick={() => setShowNotifications(false)}
                 >
                   <FaTimes />
                 </button>
@@ -304,59 +250,37 @@ export default function Navbar() {
               ) : (
                 <>
                   <div className="notification-list">
-
-                    {notifications.map(
-                      notification => (
+                    {notifications.map((notification) => (
+                      <div
+                        key={notification._id}
+                        className={`notification-item ${
+                          notification.isRead ? "read" : "unread"
+                        }`}
+                        onClick={() => markAsRead(notification._id)}
+                      >
                         <div
-                          key={notification._id}
-                          className={`notification-item ${notification.isRead
-                              ? "read"
-                              : "unread"
-                            }`}
-                          onClick={() =>
-                            markAsRead(
-                              notification._id
-                            )
-                          }
+                          className={`notification-icon ${notification.type}`}
                         >
-
-                          <div
-                            className={`notification-icon ${notification.type}`}
-                          >
-                            {notification.type ===
-                              "food" && "🍕"}
-
-                            {notification.type ===
-                              "restaurant" && "🏪"}
-
-                            {notification.type ===
-                              "coupon" && "🎟️"}
-                          </div>
-
-                          <div className="notification-content">
-                            <h4>
-                              {notification.title}
-                            </h4>
-
-                            <p>
-                              {notification.message}
-                            </p>
-
-                            <small>
-                              {new Date(
-                                notification.createdAt
-                              ).toLocaleString()}
-                            </small>
-                          </div>
-
-                          {!notification.isRead && (
-                            <span className="unread-dot"></span>
-                          )}
-
+                          {notification.type === "food" && "🍕"}
+                          {notification.type === "restaurant" && "🏪"}
+                          {notification.type === "coupon" && "🎟️"}
                         </div>
-                      )
-                    )}
 
+                        <div className="notification-content">
+                          <h4>{notification.title}</h4>
+                          <p>{notification.message}</p>
+                          <small>
+                            {new Date(
+                              notification.createdAt
+                            ).toLocaleString()}
+                          </small>
+                        </div>
+
+                        {!notification.isRead && (
+                          <span className="unread-dot"></span>
+                        )}
+                      </div>
+                    ))}
                   </div>
 
                   {unreadCount > 0 && (
@@ -376,46 +300,31 @@ export default function Navbar() {
         {/* CART */}
         <button
           className="cartbtn"
-          onClick={() =>
-            navigate("/Cart")
-          }
+          onClick={() => navigate("/Cart")}
         >
           <FaShoppingCart />
-
-          <span>
-            Cart ({cartCount})
-          </span>
+          <span>Cart ({cartCount})</span>
         </button>
 
-        {/* USER / LOGIN */}
-        {user ? (
+        {/* PROFILE AND LOGOUT */}
+        {loggedInUser ? (
           <div className="user-section">
-
-            {/* PROFILE */}
-            <Link
-              to="/Profile"
-              className="profile-link"
-            >
-              👤 Profile
+            <Link to="/profile">
+              👤 {loggedInUser.name || loggedInUser.fullName || loggedInUser.email || "Profile"}
             </Link>
 
-            {/* LOGOUT */}
             <button
               className="logoutbtn"
               onClick={handleLogout}
             >
               Logout
             </button>
-
           </div>
         ) : (
           <Link to="/Login">
-            <button className="loginbtn">
-              Login
-            </button>
+            <button className="loginbtn">Login</button>
           </Link>
         )}
-
       </div>
     </nav>
   );

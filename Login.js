@@ -1,77 +1,134 @@
+
 import React, { useState } from "react";
-import "./Login.css";
+import { useNavigate } from "react-router-dom";
 
+function Login() {
+  const navigate = useNavigate();
 
-export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("customer");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+  const handleLogin = async (e) => {
+    e.preventDefault();
 
-    const handleLogin = (e) => {
-        e.preventDefault();
+    if (!email.trim() || !password) {
+      alert("Please enter your email and password.");
+      return;
+    }
 
-        if (email === "" || password === "") {
-            alert("Please enter Email and Password");
-            return;
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim().toLowerCase(),
+            password,
+            role,
+          }),
         }
+      );
 
-        alert("Login Successful!");
+      const data = await response.json();
 
-        // Later we will redirect to Cart page
-        // navigate("/cart");
-    };
+      if (!response.ok) {
+        alert(data.message || "Login failed.");
+        return;
+      }
 
-    return (
-        <div className="login-container">
+      if (!data.user) {
+        alert("Login failed. User details were not returned.");
+        return;
+      }
 
-            <div className="login-left">
-                <img
-                    src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900"
-                    alt="Food"
-                />
-            </div>
+      localStorage.setItem(
+        "foodCouponLoggedInUser",
+        JSON.stringify(data.user)
+      );
 
-            <div className="login-right">
+      if (rememberMe) {
+        localStorage.setItem("foodCouponRememberMe", "true");
+      } else {
+        localStorage.removeItem("foodCouponRememberMe");
+      }
 
-                <h1>Welcome Back 👋</h1>
+      alert(data.message || "Login successful!");
 
-                <p>Login to continue your food journey.</p>
+      if (role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/cart");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
 
-                <form onSubmit={handleLogin}>
+      alert(
+        "Unable to connect to the server. Please check whether the backend is running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                    <input
-                        type="email"
-                        placeholder="Enter Email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
+  return (
+    <div>
+      <h2>Login</h2>
 
-                    <input
-                        type="password"
-                        placeholder="Enter Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
+      <form onSubmit={handleLogin}>
+        <label htmlFor="role">Login as:</label>
+        <select
+          id="role"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+        >
+          <option value="customer">Customer</option>
+          <option value="admin">Admin</option>
+        </select>
 
-                    <div className="login-options">
+        <input
+          type="email"
+          placeholder="Email Address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-                        <label>
-                            <input type="checkbox" />
-                            Remember Me
-                        </label>
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-                        <a href="/">Forgot Password?</a>
+        <label>
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+          />
+          Remember me
+        </label>
 
-                    </div>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
+      </form>
 
-                    <button type="submit">
-                        Login
-                    </button>
-
-                </form>
-
-            </div>
-
-        </div>
-    );
+      <p>
+        Don't have an account?{" "}
+        <button type="button" onClick={() => navigate("/Register")}>
+          Register
+        </button>
+      </p>
+    </div>
+  );
 }
+
+export default Login;

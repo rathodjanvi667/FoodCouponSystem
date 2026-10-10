@@ -1,14 +1,15 @@
+
 /* =====================================
    NAVBAR
 ===================================== */
-
 .navbar {
   width: 100%;
   min-height: 70px;
-  background: #ffffff;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
   padding: 0 35px;
   box-sizing: border-box;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
@@ -16,45 +17,31 @@
   z-index: 1000;
 }
 
-/* =====================================
-   LOGO
-===================================== */
-
+/* LOGO */
 .logo {
   display: flex;
   align-items: center;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .logo-image {
-  width: 210px;
-  height: 80px;
+  width: 190px;
+  height: 70px;
   object-fit: contain;
   display: block;
   transition: transform 0.3s ease;
-  animation: logoFloat 3s ease-in-out infinite;
 }
+
 .logo:hover .logo-image {
-  transform: scale(2.08);
+  transform: scale(1.04);
 }
 
-@keyframes logoFloat {
-  0%,
-  100% {
-    transform: translateY(2px);
-  }
-
-  50% {
-    transform: translateY(-5px);
-  }
-}
-/* =====================================
-   NAVIGATION LINKS
-===================================== */
-
+/* NAVIGATION LINKS */
 .nav-links {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 25px;
   list-style: none;
   margin: 0;
@@ -69,29 +56,26 @@
 .nav-links a {
   text-decoration: none;
   color: #333;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  transition: 0.2s ease;
+  white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
 .nav-links a:hover {
   color: #ff6b35;
 }
 
-/* =====================================
-   RIGHT SIDE
-===================================== */
-
+/* RIGHT SIDE */
 .nav-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 12px;
+  flex-shrink: 0;
 }
 
-/* =====================================
-   NOTIFICATION
-===================================== */
-
+/* NOTIFICATIONS */
 .notification-wrapper {
   position: relative;
 }
@@ -125,30 +109,28 @@
   height: 17px;
   padding: 0 4px;
   background: #ff3b30;
-  color: white;
+  color: #fff;
   border-radius: 20px;
   font-size: 10px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
 }
 
-/* =====================================
-   NOTIFICATION DROPDOWN
-===================================== */
-
+/* NOTIFICATION DROPDOWN */
 .notification-dropdown {
   position: absolute;
   top: 50px;
   right: 0;
   width: 350px;
   max-height: 500px;
-  background: white;
+  background: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
   overflow: hidden;
-  border: 1px solid #eeeeee;
+  border: 1px solid #eee;
 }
 
 .notification-header {
@@ -156,7 +138,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 18px;
-  border-bottom: 1px solid #eeeeee;
+  border-bottom: 1px solid #eee;
 }
 
 .notification-header h3 {
@@ -203,7 +185,7 @@
   border-bottom: 1px solid #f1f1f1;
   cursor: pointer;
   position: relative;
-  transition: 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 .notification-item:hover {
@@ -278,8 +260,8 @@
   width: 100%;
   padding: 12px;
   border: none;
-  border-top: 1px solid #eeeeee;
-  background: white;
+  border-top: 1px solid #eee;
+  background: #fff;
   color: #ff6b35;
   font-size: 13px;
   font-weight: 600;
@@ -290,110 +272,105 @@
   background: #fff5f0;
 }
 
-/* =====================================
-   CART
-===================================== */
-
+/* CART */
 .cartbtn {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   border: none;
   background: #fff1eb;
   color: #ff6b35;
-  padding: 9px 13px;
+  padding: 10px 13px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   transition: 0.2s ease;
 }
 
 .cartbtn:hover {
   background: #ff6b35;
-  color: white;
+  color: #fff;
 }
 
-/* =====================================
-   USER SECTION
-===================================== */
-
+/* USER SECTION */
 .user-section {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-/* =====================================
-   PROFILE
-===================================== */
-
-.profile-link {
+/* PROFILE LINK AND USER NAME */
+.profile-link,
+.user-section a {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   text-decoration: none;
   color: #333;
   font-size: 13px;
   font-weight: 600;
   padding: 9px 11px;
   border-radius: 8px;
-  transition: 0.2s ease;
   white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: 0.2s ease;
 }
 
-.profile-link:hover {
+.profile-link:hover,
+.user-section a:hover {
   background: #fff1eb;
   color: #ff6b35;
 }
 
-/* =====================================
-   LOGOUT
-===================================== */
-
+/* LOGOUT */
 .logoutbtn {
   border: none;
   background: #ff6b35;
-  color: white;
-  padding: 9px 14px;
+  color: #fff;
+  padding: 10px 15px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
-  transition: 0.2s ease;
+  white-space: nowrap;
+  transition: background 0.2s ease;
 }
 
 .logoutbtn:hover {
   background: #e85a25;
 }
 
-/* =====================================
-   LOGIN
-===================================== */
-
+/* LOGIN */
 .loginbtn {
   border: none;
   background: #ff6b35;
-  color: white;
-  padding: 9px 17px;
+  color: #fff;
+  padding: 10px 17px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
-  transition: 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 .loginbtn:hover {
   background: #e85a25;
 }
 
-/* =====================================
-   RESPONSIVE
-===================================== */
-
-@media (max-width: 1100px) {
+/* RESPONSIVE */
+@media (max-width: 1200px) {
   .navbar {
     padding: 0 20px;
+    gap: 12px;
+  }
+
+  .logo-image {
+    width: 150px;
   }
 
   .nav-links {
@@ -409,74 +386,68 @@
   }
 }
 
-@media (max-width: 900px) {
-  .nav-links {
-    gap: 10px;
-  }
-
-  .nav-links a {
-    font-size: 12px;
-  }
-
-  .profile-link {
-    padding: 8px;
-  }
-
-  .cartbtn span {
-    display: none;
-  }
-}
-
-@media (max-width: 768px) {
+@media (max-width: 950px) {
   .navbar {
     flex-wrap: wrap;
-    min-height: auto;
-    padding: 15px 20px;
-    gap: 15px;
-  }
-
-  .logo {
-    font-size: 22px;
+    padding: 12px 18px;
   }
 
   .nav-links {
     order: 3;
     width: 100%;
     justify-content: center;
-    overflow-x: auto;
-    padding-bottom: 5px;
-  }
-
-  .nav-links a {
-    white-space: nowrap;
+    flex-wrap: wrap;
+    gap: 15px;
   }
 
   .nav-right {
     margin-left: auto;
   }
-
-  .notification-dropdown {
-    right: -70px;
-    width: 320px;
-  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .navbar {
-    padding: 12px 15px;
+    padding: 10px 12px;
+    gap: 10px;
   }
 
-  .logo {
-    font-size: 20px;
+  .logo-image {
+    width: 125px;
+    height: 55px;
   }
 
   .nav-right {
     gap: 5px;
   }
 
-  .profile-link {
+  .nav-links {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+  }
+
+  .cartbtn {
+    padding: 9px;
+  }
+
+  .cartbtn span {
+    display: none;
+  }
+
+  .user-section {
+    gap: 5px;
+  }
+
+  .profile-link,
+  .user-section a {
     font-size: 12px;
     padding: 7px;
+    max-width: 100px;
   }
 
   .logoutbtn,
@@ -491,9 +462,25 @@
     left: 10px;
     right: 10px;
     width: auto;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .logo-image {
+    width: 100px;
   }
 
   .nav-links {
-    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .profile-link,
+  .user-section a {
+    max-width: 78px;
+  }
+
+  .logoutbtn {
+    padding: 8px;
   }
 }
