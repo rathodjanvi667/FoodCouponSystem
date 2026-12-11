@@ -115,18 +115,18 @@ export default function Login() {
     }
   };
 
-  const handleForgotPassword = (e) => {
-    e.preventDefault();
+  // const handleForgotPassword = (e) => {
+  //   e.preventDefault();
 
-    if (email.trim() === "") {
-      alert("Please enter your email first.");
-      return;
-    }
+  //   if (email.trim() === "") {
+  //     alert("Please enter your email first.");
+  //     return;
+  //   }
 
-    alert(
-      "Password reset functionality will be connected with backend later."
-    );
-  };
+  //   alert(
+  //     "Password reset functionality will be connected with backend later."
+  //   );
+  // };
 
   return (
     <div className="login-container">
@@ -175,9 +175,10 @@ export default function Login() {
               Remember Me
             </label>
 
-            <a href="/" onClick={handleForgotPassword}>
+            
+            {/* <a href="/" onClick={handleForgotPassword}>
               Forgot Password?
-            </a>
+            </a> */}
           </div>
 
           <button type="submit" disabled={loading}>

@@ -402,16 +402,10 @@ export default function ManageRestaurant() {
       // ======================================================
 
       if (!response.ok) {
-
         throw new Error(
-          result.message ||
-          (
-            editId
-              ? "Failed to update restaurant"
-              : "Failed to add restaurant"
-          )
+          `${result.message || "Request failed"} ${result.error ? "- " + result.error : ""
+          }`
         );
-
       }
 
 
@@ -1114,11 +1108,10 @@ export default function ManageRestaurant() {
 
                     <span
                       className={
-                        `status-badge ${
-                          restaurant.status ===
+                        `status-badge ${restaurant.status ===
                           "Active"
-                            ? "active"
-                            : "inactive"
+                          ? "active"
+                          : "inactive"
                         }`
                       }
                     >

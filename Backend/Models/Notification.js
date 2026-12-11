@@ -14,7 +14,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["food", "restaurant", "coupon"],
+      enum: ["food", "restaurant", "coupon","Contact"],
       required: true
     },
     isRead: {

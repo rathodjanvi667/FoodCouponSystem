@@ -96,7 +96,16 @@ export default function Navbar() {
         }
 
         const data = await response.json();
-        setNotifications(Array.isArray(data) ? data : []);
+
+        setNotifications(
+          Array.isArray(data)
+            ? data
+            : Array.isArray(data.notifications)
+              ? data.notifications
+              : Array.isArray(data.data)
+                ? data.data
+                : []
+        );
       } catch (error) {
         console.error("Notification loading error:", error);
       }
@@ -253,9 +262,8 @@ export default function Navbar() {
                     {notifications.map((notification) => (
                       <div
                         key={notification._id}
-                        className={`notification-item ${
-                          notification.isRead ? "read" : "unread"
-                        }`}
+                        className={`notification-item ${notification.isRead ? "read" : "unread"
+                          }`}
                         onClick={() => markAsRead(notification._id)}
                       >
                         <div
